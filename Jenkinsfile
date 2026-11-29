@@ -28,7 +28,7 @@ pipeline {
             steps {
                 echo 'Installing Node.js dependencies'
                 timeout(time:2,unit:MINUTES){
-                    try(3){
+                    retry(3){
                         bat 'npm install'
                     }
                     
