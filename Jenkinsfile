@@ -39,17 +39,7 @@ pipeline {
             }
             steps {
                 echo 'Executing application tests'
-                script {
-                    
-                    def testStatus = bat(script: 'npm test', returnStatus: true)
-                    
-                    junit 'test-results.xml'
-
-                    if (testStatus != 0) {
-                        error "Tests failed. Stopping the pipeline."
-                    }
-                }
-                
+                bat 'npm test'
             }
         }
 
