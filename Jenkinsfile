@@ -72,6 +72,23 @@ pipeline {
                     }
                 }
 
+                
+                stage('Verify JWT Credential') {
+                    steps {
+                        withCredentials([
+                            string(
+                                credentialsId: 'jwt-secret',
+                                variable: 'JWT_SECRET'
+                            )
+                        ]) {
+                            bat '''
+                                node -e "if(process.env.JWT_SECRET) { console.log('JWT_SECRET is available') } else { console.log('JWT_SECRET is missing'); process.exit(1) }"
+                            '''
+                        }
+                    }
+                }
+
+
                 stage('Code Quality') {
                     steps {
                         echo 'Checking Code Quality'
