@@ -1,17 +1,24 @@
 
 pipeline {
     agent any
-    environment{
+
+    environment {
         NODE_ENV = 'production'
         APP_NAME = 'MyApp'
     }
-    parameters{
+
+    parameters {
         choice(
-        name:'DEPLOY_ENV',  
-        choices:['Development','Staging','Production'],
-        description:'Select the deployment environment'
-    )
-         booleanParam(name: 'RUN_TESTS', defaultValue: true, description: 'Run tests before deployment')
+            name: 'DEPLOY_ENV',
+            choices: ['Development', 'Staging', 'Production'],
+            description: 'Select the deployment environment'
+        )
+
+        booleanParam(
+            name: 'RUN_TESTS',
+            defaultValue: true,
+            description: 'Run tests before deployment'
+        )
     }
 
     stages {
@@ -27,19 +34,18 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 echo 'Installing Node.js dependencies'
-                timeout(time:5,unit:'MINUTES'){
-                    retry(3){
+
+                timeout(time: 5, unit: 'MINUTES') {
+                    retry(2) {
                         bat 'npm install'
                     }
-                    
                 }
-                bat 'npm install'
             }
         }
 
         stage('Run Tests') {
             when {
-                expression{
+                expression {
                     params.RUN_TESTS == true
                 }
             }
@@ -55,35 +61,67 @@ pipeline {
                 bat 'echo Build completed successfully'
             }
         }
-        stage("package-Application"){
-            steps{
-                echo "creating package application"
+
+        stage('Parallel Tasks') {
+            parallel {
+
+                stage('Unit Tests') {
+                    steps {
+                        echo 'Running Unit Tests'
+                        bat 'npm test'
+                    }
+                }
+
+                stage('Code Quality') {
+                    steps {
+                        echo 'Checking Code Quality'
+                        bat 'echo Code Quality Check Completed'
+                    }
+                }
+
+                stage('Security Scan') {
+                    steps {
+                        echo 'Running Security Scan'
+                        bat 'echo Security Scan Completed'
+                    }
+                }
+            }
+        }
+
+        stage('Package Application') {
+            steps {
+                echo 'Creating application package'
+
                 bat 'if not exist dist mkdir dist'
                 bat 'copy package.json dist\\package.json'
                 bat 'copy app.js dist\\app.js'
-                archiveArtifacts artifacts:'dist/**',fingerprint:true    
-            } 
+
+                archiveArtifacts(
+                    artifacts: 'dist/**',
+                    fingerprint: true
+                )
+            }
         }
-        stage('production deploy demo'){
-            when{
-                expression{
+
+        stage('Production Deploy Demo') {
+            when {
+                expression {
                     params.DEPLOY_ENV == 'Production'
                 }
             }
-            steps{
-                echo 'Deploying to production environment'
-                
+            steps {
+                echo 'Deploying to Production environment'
             }
         }
-        stage('non-production deploy demo'){
-            when{
-                expression{
+
+        stage('Non-Production Deploy Demo') {
+            when {
+                expression {
                     params.DEPLOY_ENV != 'Production'
                 }
             }
-            steps{
+            steps {
                 echo "Deploying to ${params.DEPLOY_ENV} environment"
-                
             }
         }
     }
@@ -95,6 +133,10 @@ pipeline {
 
         failure {
             echo 'Pipeline failed. Please check the error.'
+        }
+
+        always {
+            echo 'Pipeline execution finished.'
         }
     }
 }
