@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     tools {
-        nodejs 'NodeJS20'
+        nodejs 'NODEJS20'
     }
     
     environment {
@@ -46,7 +46,12 @@ pipeline {
                 }
             }
         }
-
+        stage('Check Node Version') {
+            steps {
+                bat 'node --version'
+                bat 'npm --version'
+            }
+        }
         stage('Run Tests') {
             when {
                 expression {
