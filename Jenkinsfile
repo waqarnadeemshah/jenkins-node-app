@@ -2,6 +2,10 @@
 pipeline {
     agent any
 
+    tools {
+        nodejs 'NodeJS20'
+    }
+    
     environment {
         NODE_ENV = 'production'
         APP_NAME = 'MyApp'
