@@ -1,6 +1,10 @@
 
 pipeline {
-    agent any
+    agent {
+
+    label 'windows'
+    
+    }
 
     tools {
         nodejs 'NODEJS20'
